@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>¡Feliz cumpleaños María Belén Vázquez Guaman!</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --panel: rgba(255,255,255,0.06);
+      --accent: #ffb86b;
+      --text: #ffffff;
+    }
+    html,body{height:100%;margin:0;font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;}
+    body{
+      background: radial-gradient(ellipse at 10% 10%, #1b2b4a 0%, transparent 20%),
+                  radial-gradient(ellipse at 90% 90%, #2a1b3a 0%, transparent 20%),
+                  var(--bg);
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+    }
+
+    .card{
+      width: min(920px, 95%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      padding:28px;
+      box-shadow: 0 10px 40px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+      backdrop-filter: blur(6px);
+      position:relative;
+      display:grid;
+      grid-template-columns: 1fr 340px;
+      gap:20px;
+      align-items:center;
+    }
+
+    .left{
+      padding:8px 18px;
+    }
+
+    h1{
+      margin:0 0 10px 0;
+      font-size: clamp(28px, 4.2vw, 48px);
+      letter-spacing:0.6px;
+      color:var(--accent);
+      text-shadow: 0 4px 24px rgba(255,184,107,0.12);
+    }
+
+    .message{
+      font-size: clamp(18px, 2.4vw, 28px);
+      line-height:1.2;
+      min-height:3.6em;
+      color: #fff;
+      word-break:break-word;
+      white-space:pre-wrap;
+      margin-bottom:14px;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+
+    .controls label{font-size:13px; color:#cbd5e1}
+    input[type="range"]{width:160px}
+    .small{
+      font-size:13px;color:#9fb0d6;
+    }
+
+    .buttons{display:flex; gap:8px;}
+    button{
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      color:var(--text);
+      border:1px solid rgba(255,255,255,0.04);
+      padding:10px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      transition:transform .12s ease, box-shadow .12s;
+    }
+    button:active{transform:translateY(1px) scale(.997)}
+    button.primary{
+      background: linear-gradient(180deg, #ffb86b, #ff9a57);
+      color:#08202a;
+      box-shadow: 0 6px 18px rgba(255,153,70,0.18);
+      border: none;
+    }
+
+    .right{
+      background: var(--panel);
+      border-radius:12px;
+      padding:16px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:stretch;
+    }
+
+    .preview{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      padding:14px;
+      border-radius:10px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));
+      min-height:120px;
+    }
+
+    .footer{
+      font-size:12px;
+      color:#9fb0d6;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+    }
+
+    canvas#confetti {
+      position: absolute;
+      pointer-events:none;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:5;
+    }
+
+    /* small sparkle */
+    .sparkle{
+      position:absolute;
+      width:12px;height:12px;border-radius:50%;
+      filter:blur(3px);
+      opacity:0.9;
+      animation: floaty 6s linear infinite;
+      z-index:0;
+    }
+    @keyframes floaty{
+      0%{transform: translateY(0) translateX(0) scale(.7)}
+      50%{transform: translateY(-30px) translateX(20px) scale(1)}
+      100%{transform: translateY(0) translateX(0) scale(.7)}
+    }
+
+    @media (max-width:880px){
+      .card{grid-template-columns: 1fr; padding:18px;}
+      .right{order:2}
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="card" role="main" aria-label="Saludo de cumpleaños interactivo">
+    <div class="left">
+      <h1>¡Feliz cumpleaños!</h1>
+      <div id="message" class="message" aria-live="polite"></div>
+
+      <div class="controls" role="region" aria-label="Controles">
+        <div>
+          <label class="small" for="speed">Velocidad (texto):</label><br>
+          <input id="speed" type="range" min="10" max="200" value="60">
+        </div>
+
+        <div>
+          <label class="small" for="color">Color del texto:</label><br>
+          <input id="color" type="color" value="#ffffff">
+        </div>
+
+        <div style="display:flex;flex-direction:column; gap:6px;">
+          <label class="small">Opciones:</label>
+          <div class="buttons">
+            <button id="start" class="primary" title="Iniciar la aparición del texto">Iniciar</button>
+            <button id="replay" title="Reproducir otra vez">Repetir</button>
+            <button id="confettiBtn" title="Lanzar confeti">Confeti 🎉</button>
+            <button id="toneBtn" title="Reproducir melodía">Melodía ♪</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="small" style="margin-top:12px">
+        Puedes ajustar la velocidad y el color. Cuando el texto termine, presiona "Confeti" o "Melodía".
+      </p>
+    </div>
+
+    <div class="right">
+      <div class="preview" id="previewArea" aria-hidden="true">
+        <div style="text-align:center">
+          <div style="font-size:22px; color:var(--accent); font-weight:700; margin-bottom:6px">Mensaje</div>
+          <div style="color:#cfe6ff; font-size:14px">María Belén Vázquez Guaman</div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column; gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div class="small">Texto a mostrar:</div>
+          <button id="editText" title="Editar texto visible">Editar ✎</button>
+        </div>
+        <textarea id="inputText" rows="4" style="width:100%; border-radius:8px; padding:8px; resize:vertical; background:transparent; color: #e6f0ff; border:1px solid rgba(255,255,255,0.04)">
+Feliz cumpleaños María Belén Vázquez Guaman
+Que tu día esté lleno de alegría, amor y muchas sorpresas 🎂✨
+        </textarea>
+      </div>
+
+      <div class="footer">
+        <div>Hecho con ♥ — Interactivo</div>
+        <div><small>Toque "Iniciar" para ver aparecer el mensaje.</small></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elementos
+    const messageEl = document.getElementById('message');
+    const startBtn = document.getElementById('start');
+    const replayBtn = document.getElementById('replay');
+    const confettiBtn = document.getElementById('confettiBtn');
+    const toneBtn = document.getElementById('toneBtn');
+    const speedRange = document.getElementById('speed');
+    const colorPicker = document.getElementById('color');
+    const inputText = document.getElementById('inputText');
+    const editText = document.getElementById('editText');
+    const canvas = document.getElementById('confetti');
+
+    // Configuración inicial
+    let typingInterval = null;
+    let isTyping = false;
+    let fullText = inputText.value.trim();
+    messageEl.style.color = colorPicker.value;
+
+    // función typing (aparecer poco a poco)
+    function typeText(text, speed){
+      if(isTyping) return;
+      isTyping = true;
+      messageEl.textContent = "";
+      let i = 0;
+      clearInterval(typingInterval);
+      typingInterval = setInterval(() => {
+        messageEl.textContent += text.charAt(i);
+        i++;
+        if(i >= text.length){
+          clearInterval(typingInterval);
+          isTyping = false;
+          // efecto final: pequeño pulso
+          messageEl.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:420});
+        }
+      }, speed);
+    }
+
+    // botones
+    startBtn.addEventListener('click', () => {
+      fullText = inputText.value.trim();
+      if(!fullText) return;
+      const speed = Number(speedRange.value);
+      typeText(fullText, speed);
+    });
+
+    replayBtn.addEventListener('click', () => {
+      // repetir desde el inicio
+      fullText = inputText.value.trim();
+      messageEl.textContent = "";
+      setTimeout(()=> {
+        typeText(fullText, Number(speedRange.value));
+      }, 120);
+    });
+
+    editText.addEventListener('click', () => {
+      inputText.focus();
+    });
+
+    colorPicker.addEventListener('input', (e) => {
+      messageEl.style.color = e.target.value;
+    });
+
+    // teclado: Enter inicia
+    inputText.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)){
+        startBtn.click();
+      }
+    });
+
+    // --- Confetti simple ---
+    function setupCanvas(){
+      canvas.width = innerWidth * devicePixelRatio;
+      canvas.height = innerHeight * devicePixelRatio;
+      canvas.style.width = innerWidth + 'px';
+      canvas.style.height = innerHeight + 'px';
+      ctx = canvas.getContext('2d');
+      ctx.scale(devicePixelRatio, devicePixelRatio);
+    }
+    let ctx;
+    setupCanvas();
+    window.addEventListener('resize', () => {
+      setupCanvas();
+    });
+
+    function launchConfetti(count = 80){
+      const confetti = [];
+      const colors = ['#ff6b6b','#ffd166','#8ecae6','#a0e7a0','#c084fc','#ffb86b','#ffd1ff'];
+      for(let i=0;i<count;i++){
+        confetti.push({
+          x: Math.random() * innerWidth,
+          y: -20 - Math.random()*200,
+          r: 6 + Math.random()*8,
+          d: Math.random()*60 + 20,
+          color: colors[Math.floor(Math.random()*colors.length)],
+          tilt: Math.random()*10,
+          tiltAngle: Math.random() * Math.PI * 2,
+          speedY: 2 + Math.random()*4,
+          speedX: -2 + Math.random()*4
+        });
+      }
+      let t = 0;
+      function render(){
+        ctx.clearRect(0,0,innerWidth,innerHeight);
+        for(let i=0;i<confetti.length;i++){
+          const p = confetti[i];
+          p.tiltAngle += 0.07;
+          p.tilt = Math.sin(p.tiltAngle) * 8;
+          p.x += p.speedX;
+          p.y += p.speedY;
+          // draw
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.tilt * 0.02);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.fillRect(-p.r/2 + p.tilt, -p.r/2, p.r, p.r*0.6);
+          ctx.fill();
+          ctx.restore();
+        }
+        // remove particles that fell
+        for(let i=confetti.length-1;i>=0;i--){
+          if(confetti[i].y > innerHeight + 50) confetti.splice(i,1);
+        }
+        t++;
+        if(confetti.length) requestAnimationFrame(render);
+        else ctx.clearRect(0,0,innerWidth,innerHeight);
+      }
+      render();
+    }
+
+    confettiBtn.addEventListener('click', () => {
+      launchConfetti(110);
+    });
+
+    // --- Melodía usando WebAudio (no archivos externos) ---
+    toneBtn.addEventListener('click', playTune);
+    function playTune(){
+      try{
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctxAudio = new AudioCtx();
+        const now = ctxAudio.currentTime;
+        const master = ctxAudio.createGain();
+        master.gain.value = 0.06;
+        master.connect(ctxAudio.destination);
+
+        // simple melody: notas en Hz
+        const notes = [ 523.25, 587.33, 659.25, 698.46, 783.99, 659.25, 587.33, 523.25 ];
+        let t = 0;
+        notes.forEach((freq, idx) => {
+          const o = ctxAudio.createOscillator();
+          const g = ctxAudio.createGain();
+          o.type = (idx%2===0)?'sine':'triangle';
+          o.frequency.value = freq;
+          g.gain.value = 0;
+          o.connect(g);
+          g.connect(master);
+          const start = now + t;
+          o.start(start);
+          g.gain.linearRampToValueAtTime(0.08, start + 0.01);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + 0.35);
+          o.stop(start + 0.36);
+          t += 0.36;
+        });
+
+        // small arpeggio background
+        const bass = ctxAudio.createOscillator();
+        bass.type = 'sawtooth';
+        bass.frequency.value = 130.81; // C3
+        const bg = ctxAudio.createGain();
+        bg.gain.value = 0.01;
+        bass.connect(bg); bg.connect(master);
+        bass.start(now);
+        bg.gain.setValueAtTime(0.01, now);
+        bg.gain.linearRampToValueAtTime(0.0001, now + 3);
+        bass.stop(now + 3.2);
+      } catch(e){
+        console.warn('Audio no disponible:', e);
+      }
+    }
+
+    // small floating sparkles for ambiance
+    function addSparkles(n=6){
+      const container = document.body;
+      for(let i=0;i<n;i++){
+        const el = document.createElement('div');
+        el.className='sparkle';
+        el.style.left = (10 + Math.random()*80) + '%';
+        el.style.top = (10 + Math.random()*80) + '%';
+        el.style.width = (6 + Math.random()*18)+'px';
+        el.style.height = el.style.width;
+        el.style.background = `radial-gradient(circle, rgba(255,255,255,0.95), rgba(255,255,255,0.15))`;
+        el.style.opacity = 0.9 - Math.random()*0.6;
+        el.style.animationDuration = (6 + Math.random()*6) + 's';
+        container.appendChild(el);
+        setTimeout(()=> el.remove(), 20000 + Math.random()*10000);
+      }
+    }
+    addSparkles(8);
+
+    // accesibilidad: si el usuario prefiere animaciones reducidas, desactivar efectos
+    const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(prefersReduced){
+      confettiBtn.style.display='none';
+      toneBtn.style.display='none';
+    }
+
+    // Prevent accidental typing overlap: stop typing if user edits
+    inputText.addEventListener('input', () => {
+      if(isTyping){
+        clearInterval(typingInterval);
+        isTyping = false;
+      }
+    });
+
+    // Inicial: mostrar nada hasta que pulse iniciar
+    messageEl.textContent = "";
+
+    // small easter: si clickean el título, auto start
+    document.querySelector('h1').addEventListener('dblclick', () => startBtn.click());
+
+    // fine-tune: update color of preview name
+    const previewArea = document.getElementById('previewArea');
+    colorPicker.addEventListener('input', () => {
+      previewArea.querySelector('div div:last-child').style.color = colorPicker.value;
+    });
+
+    // Make Enter start when message area focused
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' && (e.ctrlKey || e.metaKey)) startBtn.click();
+    });
+  </script>
+</body>
+</html>
